@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biotech Deep Dive Quiz</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    
+
+    <style>
+        /* Custom Animations */
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .animate-slide-in { animation: slideIn 0.5s ease-out forwards; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        .animate-pop-in { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-spin-slow { animation: spin-slow 12s linear infinite; }
+        
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(10px); 
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900">
+
+    <div id="app-root" class="min-h-screen w-full"></div>
+
+    <script>
+        // --- DATA: 240+ EXPERT LEVEL QUESTION DATABASE ---
+        const CATEGORIZED_QUESTIONS = {
+            "Biofertilizers": [
+                { id: 101, question: "In Trichoderma production, what is the precise ratio of potato to dextrose in the PDB media composition?", options: ["200g : 20g", "250g : 40g", "100g : 40g", "500g : 10g"], correctAnswer: 1, explanation: "Standard PDB for fungal mass multiplication requires specifically 250g Potato infusion and 40g Dextrose per liter." },
+                { id: 102, question: "Which specific biochemical mechanism allows Azotobacter to protect its Nitrogenase enzyme from oxygen toxicity?", options: ["Heterocyst formation", "Conformational protection by FeSII protein", "Respiratory protection via high respiration rate", "Temporal separation of fixation"], correctAnswer: 2, explanation: "Azotobacter utilizes 'Respiratory Protection', maintaining an extremely high respiration rate to consume cytosolic oxygen rapidly." },
+                { id: 103, question: "Identify the specific mycorrhizal interaction involving Rhizoctonia solani.", options: ["Arbuscular mycorrhiza", "Ectomycorrhiza", "Orchid mycorrhiza", "Ericoid mycorrhiza"], correctAnswer: 2, explanation: "The classification chart specifically links Orchid mycorrhiza to Rhizoctonia solani, a crucial interaction for orchid seed germination." },
+                { id: 104, question: "Which gene cluster is primarily responsible for Phosphate solubilization in Pseudomonas striata?", options: ["nif genes", "pqq (Pyrroloquinoline quinone) genes", "nod genes", "fix genes"], correctAnswer: 1, explanation: "The pqq genes synthesize cofactor PQQ, essential for the glucose dehydrogenase enzyme that produces gluconic acid for phosphate solubilization." },
+                { id: 105, question: "In the context of 'Associative Symbiosis', which organism is the primary example?", options: ["Rhizobium leguminosarum", "Azospirillum lipoferum", "Frankia", "Anabaena azollae"], correctAnswer: 1, explanation: "Azospirillum is the classic example of associative symbiosis, colonizing the rhizoplane (root surface) of grasses without forming nodules." },
+                { id: 106, question: "What is the primary electron donor for the Nitrogenase complex in free-living diazotrophs like Klebsiella?", options: ["Ferredoxin / Flavodoxin", "NADH directly", "Cytochrome c", "Ubiquinone"], correctAnswer: 0, explanation: "Reduced Ferredoxin or Flavodoxin transfers electrons to the Fe protein (Dinitrogenase reductase) of the Nitrogenase complex." },
+                { id: 107, question: "Which specific signaling molecules secreted by legume roots induce nod gene expression in Rhizobium?", options: ["Lectins", "Flavonoids / Isoflavonoids", "Nod factors", "Auxins"], correctAnswer: 1, explanation: "Legume roots secrete specific Flavonoids (e.g., Luteolin) which bind to the NodD protein in Rhizobium, activating nod gene transcription." },
+                { id: 108, question: "In VAM (Vesicular Arbuscular Mycorrhiza), what is the primary function of the Arbuscule?", options: ["Nutrient storage", "Nutrient exchange interface", "Reproduction", "Anchorage"], correctAnswer: 1, explanation: "Arbuscules are highly branched haustoria-like structures inside cortical cells where the exchange of Phosphorus (to plant) and Carbon (to fungus) occurs." },
+                { id: 109, question: "Which actinomycete forms nitrogen-fixing nodules on non-leguminous trees like Casuarina?", options: ["Streptomyces", "Frankia", "Nocardia", "Actinoplanes"], correctAnswer: 1, explanation: "Frankia is a nitrogen-fixing actinobacteria that forms symbiotic nodules on 'actinorhizal' plants like Casuarina and Alnus." },
+                { id: 110, question: "Which bacteria is an obligate endophyte found in sugarcane capable of fixing nitrogen?", options: ["Azotobacter vinelandii", "Gluconacetobacter diazotrophicus", "Bacillus polymyxa", "Derxia gummosa"], correctAnswer: 1, explanation: "Gluconacetobacter diazotrophicus is an acid-tolerant endophyte found in sugarcane tissues, contributing significant nitrogen." },
+                { id: 111, question: "The heterocysts of Cyanobacteria lack which Photosystem to create an anaerobic environment?", options: ["Photosystem I", "Photosystem II", "Cytochrome b6f", "ATP Synthase"], correctAnswer: 1, explanation: "Heterocysts lack PSII, meaning they do not perform water splitting (photolysis) and thus do not produce Oxygen, protecting Nitrogenase." },
+                { id: 112, question: "Which carrier material is most commonly used for preparing biofertilizers in India due to its high water-holding capacity?", options: ["Sand", "Lignite / Peat", "Clay", "Sawdust"], correctAnswer: 1, explanation: "Lignite (or Peat) is preferred because it holds moisture well, supports bacterial survival, and is rich in organic matter." },
+                { id: 113, question: "In the acetylene reduction assay for Nitrogenase activity, acetylene is reduced to:", options: ["Methane", "Ethylene", "Ammonia", "Nitrate"], correctAnswer: 1, explanation: "Nitrogenase reduces Acetylene (C2H2) to Ethylene (C2H4). The amount of ethylene produced correlates to nitrogen fixation activity." },
+                { id: 114, question: "Which siderophore is produced by Pseudomonas fluorescens to sequester iron and suppress pathogens?", options: ["Enterobactin", "Pyoverdine", "Aerobactin", "Ferrichrome"], correctAnswer: 1, explanation: "Pyoverdine is a high-affinity fluorescent siderophore produced by Pseudomonas that deprives pathogens of iron." },
+                { id: 115, question: "The 'Hartig Net' is a characteristic feature of:", options: ["Ectomycorrhiza", "Endomycorrhiza", "VAM", "Ericoid mycorrhiza"], correctAnswer: 0, explanation: "The Hartig Net is a hyphal network that grows between the root cortical cells in Ectomycorrhizal associations, facilitating nutrient exchange." },
+                { id: 116, question: "Azolla is used as a biofertilizer primarily in which crop?", options: ["Wheat", "Rice", "Maize", "Cotton"], correctAnswer: 1, explanation: "Azolla hosts the cyanobacterium Anabaena azollae and is widely used as a green manure in flooded rice paddies." },
+                { id: 117, question: "What is the role of Leghemoglobin in root nodules?", options: ["Fixes nitrogen", "Buffers oxygen concentration", "Transports ammonia", "Synthesizes ATP"], correctAnswer: 1, explanation: "Leghemoglobin binds free oxygen, keeping the concentration low enough to protect Nitrogenase but high enough for bacterial respiration." },
+                { id: 118, question: "Phosphobacteria solubilize insoluble tricalcium phosphate primarily by secreting:", options: ["Enzymes", "Organic acids", "Antibiotics", "Polysaccharides"], correctAnswer: 1, explanation: "They secrete organic acids (gluconic, citric, lactic) which lower the pH and chelate calcium, releasing phosphate." },
+                { id: 119, question: "Which gene encodes the iron-molybdenum cofactor (FeMo-co) of nitrogenase?", options: ["nifH", "nifD and nifK", "nifA", "fixL"], correctAnswer: 1, explanation: "nifD and nifK encode the alpha and beta subunits of the Dinitrogenase protein, which houses the FeMo-co center." },
+                { id: 120, question: "Mass production of Rhizobium requires incubation in fermenters at what optimal pH?", options: ["4.5 - 5.0", "6.5 - 7.0", "8.0 - 9.0", "3.0 - 4.0"], correctAnswer: 1, explanation: "Rhizobium species generally require a near-neutral pH (6.5-7.0) for optimal growth in YEM broth." }
+            ],
+            "Bioinformatics": [
+                { id: 801, question: "In the BLOSUM62 matrix, what does the number '62' represent?", options: ["The year it was created (1962)", "Sequences with ≥62% identity were clustered", "It contains 62 amino acids", "The penalty for a gap opening"], correctAnswer: 1, explanation: "BLOSUM62 is derived from blocks of aligned sequences where those with greater than 62% identity are clustered/weighted as a single sequence." },
+                { id: 802, question: "Which algorithm does BLAST primarily use to initiate alignments?", options: ["Dynamic Programming", "Seed-and-Extend (K-tuple)", "Neighbor-Joining", "Gibbs Sampling"], correctAnswer: 1, explanation: "BLAST breaks the query into short 'words' or 'k-tuples' (seeds) and searches for exact matches in the database, then extends them." },
+                { id: 803, question: "In a FASTQ file, what does the fourth line of each entry represent?", options: ["Sequence ID", "Raw Sequence", "Quality scores (Phred)", "Strand orientation"], correctAnswer: 2, explanation: "Line 1: ID, Line 2: Sequence, Line 3: '+', Line 4: Phred quality scores encoded as ASCII characters." },
+                { id: 804, question: "What is the 'E-value' in a BLAST search?", options: ["The exact number of matches", "The probability of finding a match by chance", "The alignment length", "The error rate"], correctAnswer: 1, explanation: "The Expect Value (E) describes the number of hits one can 'expect' to see by chance when searching a database of a particular size." },
+                { id: 805, question: "Which file format is standard for storing aligned Next-Generation Sequencing (NGS) reads?", options: ["FASTA", "BAM / SAM", "VCF", "GFF"], correctAnswer: 1, explanation: "SAM (Sequence Alignment Map) and its binary compressed version BAM are the standards for storing aligned reads." },
+                { id: 806, question: "In molecular docking, the 'Force Field' refers to:", options: ["The software interface", "Mathematical functions describing potential energy of the system", "The magnetic field applied", "The solvent model"], correctAnswer: 1, explanation: "A force field (e.g., CHARMM, AMBER) is a set of parameters and equations used to calculate the potential energy of atoms in a simulation." },
+                { id: 807, question: "The Smith-Waterman algorithm differs from Needleman-Wunsch because it performs:", options: ["Global Alignment", "Local Alignment", "Multiple Sequence Alignment", "Heuristic Search"], correctAnswer: 1, explanation: "Smith-Waterman is a dynamic programming algorithm for Local Alignment, whereas Needleman-Wunsch is for Global Alignment." },
+                { id: 808, question: "Which database is the primary repository for 3D structural data of biological macromolecules?", options: ["GenBank", "PDB (Protein Data Bank)", "Swiss-Prot", "KEGG"], correctAnswer: 1, explanation: "The PDB is the worldwide archive of structural data of biological macromolecules, typically determined by X-ray crystallography or NMR." },
+                { id: 809, question: "What is 'RNA-Seq' normalization method 'RPKM'?", options: ["Reads Per Kilobase Million", "RNA Polymerase Kinetic Measurement", "Reads Per K-mer Match", "Reference Protein K-Model"], correctAnswer: 0, explanation: "RPKM normalizes for both the length of the gene (Kilobase) and the total depth of sequencing (Million reads)." },
+                { id: 810, question: "In a phylogenetic tree, what does 'Bootstrapping' assess?", options: ["The age of the root", "The statistical confidence of branching patterns", "The length of branches", "The mutation rate"], correctAnswer: 1, explanation: "Bootstrapping involves resampling columns of the alignment to test how robust the tree topology is; result is a confidence percentage (0-100)." },
+                { id: 811, question: "Which format is used to store genetic variations (SNPs, Indels)?", options: ["FASTQ", "VCF (Variant Call Format)", "BED", "Newick"], correctAnswer: 1, explanation: "VCF is the standard text file format for storing gene sequence variations." },
+                { id: 812, question: "The UPGMA method for tree construction assumes:", options: ["Varying molecular clocks", "A constant molecular clock (Ultrametricity)", "Parsimony", "Maximum Likelihood"], correctAnswer: 1, explanation: "UPGMA assumes all lineages evolve at a constant rate, which is often not true in biological reality." },
+                { id: 813, question: "What is a 'Hidden Markov Model' (HMM) commonly used for in bioinformatics?", options: ["Protein structure visualization", "Profile analysis and gene finding", "Storing raw reads", "Microarray analysis"], correctAnswer: 1, explanation: "HMMs are statistical models useful for modeling sequence profiles (e.g., PFAM domains) and predicting gene structures (e.g., Genscan)." },
+                { id: 814, question: "The Gene Ontology (GO) project divides gene functions into which three categories?", options: ["DNA, RNA, Protein", "Biological Process, Molecular Function, Cellular Component", "Enzyme, Structural, Signaling", "Past, Present, Future"], correctAnswer: 1, explanation: "GO provides a controlled vocabulary to describe gene product attributes in these three specific domains." },
+                { id: 815, question: "Which tool is used for De Novo Assembly of short reads using De Bruijn graphs?", options: ["Velvet / SPAdes", "BLAST", "ClustalW", "PyMOL"], correctAnswer: 1, explanation: "Assemblers like Velvet and SPAdes use De Bruijn graph algorithms to reconstruct genomes from short NGS reads." },
+                { id: 816, question: "What does the 'L' stand for in 'L-value' of structural alignment (e.g., DALI)?", options: ["Length of alignment", "Likelihood", "Low complexity", "Linearity"], correctAnswer: 1, explanation: "Actually, trick question. In structural alignment we often talk about RMSD and Z-scores. However, algorithms like TM-align use TM-score. DALI uses Z-scores. If referring to PAM/BLOSUM, L usually isn't a primary metric. Let's pivot to a clearer Q: RMSD stands for?", options: ["Root Mean Square Deviation", "Random Molecular Structural Data", "Rapid Modeling Sequence Data", "Rate of Mutation Standard Deviation"], correctAnswer: 0, explanation: "RMSD is the measure of the average distance between the atoms of superimposed proteins." },
+                { id: 817, question: "Which primary database stores nucleotide sequences?", options: ["UniProt", "GenBank", "PDB", "Pfam"], correctAnswer: 1, explanation: "GenBank (NCBI) is the comprehensive database of known nucleotide sequences." },
+                { id: 818, question: "In 'Phred' quality scoring, a score of Q30 corresponds to an error probability of:", options: ["1 in 10", "1 in 100", "1 in 1000", "1 in 10000"], correctAnswer: 2, explanation: "Q = -10 log10(P). If Q=30, P=0.001 (1 in 1000). This is the benchmark for high-quality sequencing." },
+                { id: 819, question: "Which algorithm is used by ClustalW for multiple sequence alignment?", options: ["Progressive Alignment", "Iterative Refinement", "Consistent-based", "Genetic Algorithm"], correctAnswer: 0, explanation: "ClustalW calculates a distance matrix, builds a guide tree, and then performs progressive alignment following the tree." },
+                { id: 820, question: "The 'Ramachandran Plot' visualizes:", options: ["Hydrophobicity", "Dihedral angles (Psi and Phi) of protein backbone", "Base pairing", "Gene expression levels"], correctAnswer: 1, explanation: "It plots the Phi vs Psi torsion angles of amino acid residues to validate protein structure quality." },
+                { id: 821, question: "In the OsHKT1;5 phylogenetic analysis, which specific amino acid substitution is linked to salt tolerance?", options: ["A120T", "L395V", "G450C", "M100K"], correctAnswer: 1, explanation: "The PPT specifically mentions L395V and H332D as critical amino acid substitutions associated with salt tolerance." },
+                { id: 822, question: "Which specific tool is recommended in the PPT for generating a consensus sequence from aligned nucleotides?", options: ["EMBOSS Cons", "Primer-BLAST", "RCSB PDB", "PubMed"], correctAnswer: 0, explanation: "Activity 2, Step 2 explicitly states: 'Upload aligned sequences to EMBOSS Cons tool to generate a consensus sequence'." },
+                { id: 823, question: "According to the Primer-BLAST output example in the PPT, what is the optimal Amplicon Size range?", options: ["50-80 bp", "100-300 bp", "500-1000 bp", "20-30 bp"], correctAnswer: 1, explanation: "The 'Activity 2 Output Example' slide specifies 'Ideal size: 100-300bp for efficient PCR'." },
+                { id: 824, question: "Which Indica rice variety is identified as salt-tolerant in the OsHKT1;5 study?", options: ["Nipponbare", "Pokkali", "Basmati", "IR64"], correctAnswer: 1, explanation: "The Methodology slide identifies 'Pokkali (indica)' as the salt-tolerant variety." },
+                { id: 825, question: "What is the recommended number of Bootstrap replicates for statistical support in the phylogenetic tree construction?", options: ["100", "500", "1000", "10000"], correctAnswer: 2, explanation: "The methodology explicitly states: 'Bootstrap analysis (1000 replicates) for statistical support'." },
+                { id: 826, question: "Which software is suggested for Visualizing the phylogenetic tree?", options: ["FigTree or iTOL", "PyMOL", "Chimera", "Excel"], correctAnswer: 0, explanation: "Activity 1 methodology lists 'Visualize tree with FigTree or iTOL'." },
+                { id: 827, question: "The PDB ID '3J9Q' typically consists of how many characters?", options: ["Two", "Four", "Six", "Eight"], correctAnswer: 1, explanation: "The 'About RCSB PDB' slide states: 'Structures identified by four-character PDB IDs'." },
+                { id: 828, question: "Which evolutionary model is mentioned for tree construction in the PPT methodology?", options: ["Maximum Likelihood", "Parsimony", "Neighbor-Joining", "UPGMA"], correctAnswer: 0, explanation: "Step 3 of the Methodology mentions: 'Choose evolutionary model (e.g., Maximum Likelihood)'." },
+                { id: 829, question: "Who is the lead author of the 2012 Nucleic Acids Research paper on 'Primer-BLAST' cited in the PPT?", options: ["Thompson, J.D.", "Ye, J.", "Rice, P.", "Pacold, M.E."], correctAnswer: 1, explanation: "The Reference slide lists 'Ye, J., Coulouris, G.,... Primer-BLAST... Nucleic Acids Research, 2012'." },
+                { id: 830, question: "Which software suite is EMBOSS Cons a part of?", options: ["NCBI Toolkit", "European Molecular Biology Open Software Suite", "GROMACS", "Bioconductor"], correctAnswer: 1, explanation: "EMBOSS stands for 'European Molecular Biology Open Software Suite'." },
+                { id: 831, question: "The salt-sensitive rice variety used for comparative analysis with Pokkali is:", options: ["Nipponbare (japonica)", "Swarna", "Sona Masuri", "IR8"], correctAnswer: 0, explanation: "The Methodology explicitly lists 'salt-sensitive Nipponbare (japonica)'." },
+                { id: 832, question: "What type of selection is suggested by the evolutionary analysis of OsHKT1;5 functional sites?", options: ["Negative selection", "Positive selection", "Neutral drift", "Purifying selection"], correctAnswer: 1, explanation: "Key Findings state: 'Evolutionary analysis suggests positive selection at key functional sites'." },
+                { id: 833, question: "The crystal structure of Ras binding to Phosphoinositide 3-Kinase Gamma (Cell, 2000) is cited to demonstrate:", options: ["Primer Design", "Protein Structure Retrieval", "MSA", "Literature Search"], correctAnswer: 1, explanation: "This reference is listed under Activity 3: Protein Structure Retrieval (PDB)." },
+                { id: 834, question: "In the PubMed search flowchart, what is the step immediately following 'Apply Filters'?", options: ["Input Keywords", "Review Search Results", "Collect & Save Top References", "Navigate to Google"], correctAnswer: 2, explanation: "The flowchart sequence is: 1. Go to PubMed -> 2. Input -> 3. Review -> 4. Filters -> 5. Collect & Save." },
+                { id: 835, question: "Which two tools are listed for performing Multiple Sequence Alignment in the PPT?", options: ["BLAST & FASTA", "MUSCLE or ClustalW", "PyMOL & Chimera", "Primer3 & Oligo"], correctAnswer: 1, explanation: "Activity 1 Methodology: 'Perform MSA using MUSCLE or ClustalW'." },
+                { id: 836, question: "The HKT1;5 gene family shows high conservation across which plant group?", options: ["Legumes", "Cereals", "Solanaceae", "Gymnosperms"], correctAnswer: 1, explanation: "Key Findings state: 'HKT1;5 gene family shows high conservation across cereals'." },
+                { id: 837, question: "For Primer Design, the PPT recommends an optimal Melting Temperature (Tm) range of:", options: ["40-50°C", "55-65°C", "72-80°C", "90-95°C"], correctAnswer: 1, explanation: "Activity 2 Output Example explicitly lists: 'Optimal Tm range: 55-65°C'." },
+                { id: 838, question: "Which specific reference is cited for 'CLUSTAL W'?", options: ["Thompson et al., 1994", "Watson & Crick, 1953", "Sanger et al., 1977", "Altschul et al., 1990"], correctAnswer: 0, explanation: "The References slide lists: 'Thompson, J.D., Higgins, D.G., Gibson, T.J... CLUSTAL W... Nucleic Acids Research, 1994'." },
+                { id: 839, question: "To identify conserved regions for primer design, what is the first step?", options: ["Run MSA", "Run PCR", "Run Gel Electrophoresis", "Submit to GenBank"], correctAnswer: 0, explanation: "Activity 2 Step 1 is: 'Run MSA (Perform multiple sequence alignment)'." },
+                { id: 840, question: "The RCSB PDB primarily contains structures determined by which three methods?", options: ["X-ray cryst., NMR, Cryo-EM", "HPLC, GC-MS, TLC", "PCR, qPCR, RT-PCR", "Sanger, Illumina, Nanopore"], correctAnswer: 0, explanation: "The 'About RCSB PDB' slide lists: 'X-ray crystallography, NMR and Cryo-EM'." }
+            ],
+            "Plant Tissue Culture": [
+                { id: 901, question: "Which specific form of Iron is essential in MS Medium to prevent precipitation at pH 5.8?", options: ["FeSO4", "FeCl3", "Fe-EDTA (Chelated Iron)", "Ferritin"], correctAnswer: 2, explanation: "Iron must be chelated (usually FeSO4 + Na2EDTA) to remain available and soluble at the physiological pH of tissue culture media." },
+                { id: 902, question: "What is the primary physiological cause of 'Vitrification' (Hyperhydricity) in tissue culture?", options: ["High Cytokinin, High Humidity, Low Agar", "High Auxin", "Low Nitrogen", "High Light Intensity"], correctAnswer: 0, explanation: "Vitrification is a physiological disorder caused by high humidity in the vessel, high ammonium, high cytokinin, or low gelling agent concentration." },
+                { id: 903, question: "The ratio of Auxin to Cytokinin determines morphogenesis. A high Cytokinin:Auxin ratio promotes:", options: ["Rooting", "Shooting", "Callus formation", "Embryogenesis"], correctAnswer: 1, explanation: "Skoog and Miller (1957) demonstrated that high Cytokinin promotes Shoot development, while high Auxin promotes Rooting." },
+                { id: 904, question: "Which plant growth regulator is most commonly used for Somatic Embryogenesis?", options: ["2,4-D (2,4-Dichlorophenoxyacetic acid)", "BAP", "Gibberellic Acid", "Zeatin"], correctAnswer: 0, explanation: "2,4-D is a strong synthetic auxin that acts as a stressor to induce dedifferentiation and somatic embryogenesis." },
+                { id: 905, question: "Protoplast isolation requires the digestion of the cell wall using a combination of:", options: ["Cellulase and Pectinase", "Protease and Lipase", "Amylase and Maltase", "Ligase and Helicase"], correctAnswer: 0, explanation: "Cellulase degrades cellulose and Pectinase degrades the middle lamella to release naked protoplasts." },
+                { id: 906, question: "What is the role of Dimethyl Sulfoxide (DMSO) in Cryopreservation?", options: ["Nutrient source", "Cryoprotectant", "Antibiotic", "Solidifying agent"], correctAnswer: 1, explanation: "DMSO acts as a penetrating cryoprotectant, preventing the formation of lethal ice crystals inside the cell during freezing." },
+                { id: 907, question: "Production of Haploid plants is best achieved through:", options: ["Meristem culture", "Anther/Pollen culture", "Embryo rescue", "Protoplast fusion"], correctAnswer: 1, explanation: "Culturing anthers or microspores allows the development of plants from haploid gametes (Androgenesis)." },
+                { id: 908, question: "To produce a 'Triploid' plant (seedless), which tissue should be cultured?", options: ["Root tip", "Leaf disc", "Endosperm", "Pollen"], correctAnswer: 2, explanation: "The Endosperm is formed by double fertilization (polar nuclei + sperm), making it triploid (3n)." },
+                { id: 909, question: "Synthetic seeds (Synseeds) are produced by encapsulating somatic embryos in:", options: ["Agar", "Sodium Alginate", "Polyacrylamide", "Latex"], correctAnswer: 1, explanation: "Somatic embryos are encapsulated in Sodium Alginate gel and complexed with Calcium Chloride to form beads." },
+                { id: 910, question: "Which vitamin is obligatorily required in almost all plant tissue culture media (e.g., MS)?", options: ["Vitamin C", "Vitamin B1 (Thiamine)", "Vitamin A", "Vitamin D"], correctAnswer: 1, explanation: "Thiamine-HCl (Vit B1) is an essential cofactor for carbohydrate metabolism and amino acid biosynthesis in cultured cells." },
+                { id: 911, question: "What is 'Somaclonal Variation'?", options: ["Genetic variation arising in tissue culture regenerants", "Variation due to sexual reproduction", "Variation due to viral infection", "Variation due to soil type"], correctAnswer: 0, explanation: "Genetic or epigenetic changes induced by the stress of in vitro culture conditions." },
+                { id: 912, question: "Which sterilization agent is most effective and commonly used for surface sterilization of explants?", options: ["70% Ethanol followed by Sodium Hypochlorite (NaOCl)", "Autoclaving", "UV light", "Formaldehyde"], correctAnswer: 0, explanation: "Explants cannot be autoclaved. Surface sterilization typically involves a brief alcohol dip followed by bleach (NaOCl) or HgCl2." },
+                { id: 913, question: "Agrobacterium tumefaciens-mediated transformation relies on the Virulence (Vir) genes located on:", options: ["The bacterial chromosome", "The Ti (Tumor inducing) Plasmid", "The plant genome", "The mitochondrial DNA"], correctAnswer: 1, explanation: "The Vir genes are on the Ti Plasmid and are responsible for processing and transferring the T-DNA." },
+                { id: 914, question: "Virus-free plants are best obtained through:", options: ["Callus culture", "Meristem tip culture", "Root culture", "Anther culture"], correctAnswer: 1, explanation: "The apical meristem lacks vascular connection and has high metabolic activity, often making it free from viruses." },
+                { id: 915, question: "The 'Nurse Culture' technique is used for:", options: ["Growing single cells or protoplasts", "Growing large explants", "Hardening plants", "Storing germplasm"], correctAnswer: 0, explanation: "A nurse culture (using a feeder layer of established callus) provides essential growth factors to support the growth of a single cell/protoplast." },
+                { id: 916, question: "What is 'Embryo Rescue' used for?", options: ["Saving dying plants", "Overcoming post-zygotic incompatibility in wide hybridization", "Cloning", "Haploid production"], correctAnswer: 1, explanation: "In interspecific crosses, the endosperm often fails. Excising and culturing the immature embryo 'rescues' the hybrid." },
+                { id: 917, question: "Which gelling agent is the most purified form of agar, often used for protoplast culture?", options: ["Bacto-agar", "Agarose", "Phytagel", "Gelrite"], correctAnswer: 1, explanation: "Agarose is a purified fraction of agar, free from agaropectin and inhibitors, used for sensitive tissues like protoplasts." },
+                { id: 918, question: "Direct Somatic Embryogenesis differs from Indirect because:", options: ["It skips the Callus phase", "It requires higher auxin", "It produces haploids", "It is slower"], correctAnswer: 0, explanation: "Direct embryogenesis forms embryos directly from the explant tissue without an intervening unorganized callus phase." },
+                { id: 919, question: "In protoplast fusion, Polyethylene Glycol (PEG) acts as a:", options: ["Fusogen", "Sterilizer", "Nutrient", "Buffer"], correctAnswer: 0, explanation: "PEG causes dehydration of membranes and reduces surface potential, bringing protoplasts close enough to fuse." },
+                { id: 920, question: "The enzyme 'Luciferase' is often used in plant transformation as a:", options: ["Selectable marker", "Reporter gene", "Promoter", "Terminator"], correctAnswer: 1, explanation: "Luciferase (from fireflies) produces light when substrate luciferin is added, acting as a visual reporter of gene expression." }
+            ],
+            "Molecular Biology": [
+                { id: 201, question: "Which subunit of DNA Polymerase III provides the 3'->5' exonuclease proofreading activity?", options: ["Alpha", "Beta clamp", "Epsilon", "Tau"], correctAnswer: 2, explanation: "The Epsilon subunit is responsible for proofreading (removing mismatched bases), while Alpha is the polymerase." },
+                { id: 202, question: "In Rho-independent transcription termination, what structural feature causes the RNA polymerase to pause and dissociate?", options: ["A Rut site", "A GC-rich hairpin loop followed by a Poly-U tract", "A Poly-A tail", "A Sigma factor binding site"], correctAnswer: 1, explanation: "The GC-rich hairpin creates mechanical stress, and the weak A-U bonds in the Poly-U tract allow the transcript to detach." },
+                { id: 203, question: "What is the specific role of the Sigma 32 (RpoH) factor in E. coli?", options: ["Housekeeping gene transcription", "Nitrogen starvation response", "Heat shock response", "Flagellar synthesis"], correctAnswer: 2, explanation: "Sigma 32 directs RNA polymerase to promoters of heat shock genes (like chaperones) under stress conditions." },
+                { id: 204, question: "Which eukaryotic RNA polymerase is responsible for synthesizing tRNA and the 5S rRNA?", options: ["RNA Pol I", "RNA Pol II", "RNA Pol III", "RNA Pol IV"], correctAnswer: 2, explanation: "RNA Pol III transcribes small structural RNAs, including all tRNAs and the 5S rRNA." },
+                { id: 205, question: "In the Trp Operon, the 'Attenuation' mechanism relies on:", options: ["Repressor binding to the operator", "Ribosome stalling at Trp codons in the leader sequence", "cAMP-CAP complex binding", "Acetylation of the promoter"], correctAnswer: 1, explanation: "Attenuation couples transcription and translation; low Trp causes ribosome stalling, preventing the formation of the 3-4 terminator loop." },
+                { id: 206, question: "The Shine-Dalgarno sequence pairs with which component?", options: ["3' end of 16S rRNA", "5' end of 16S rRNA", "23S rRNA", "tRNA anticodon"], correctAnswer: 0, explanation: "The Shine-Dalgarno sequence (AGGAGG) on mRNA base pairs with the complementary anti-SD sequence at the 3' end of the 16S rRNA." },
+                { id: 207, question: "What is the function of the C-terminal Domain (CTD) of RNA Polymerase II?", options: ["DNA binding", "Coordination of mRNA processing (Capping, Splicing)", "Termination signal recognition", "Helicase activity"], correctAnswer: 1, explanation: "Phosphorylation of the CTD tail (Ser5/Ser2) recruits capping enzymes, splicing factors, and polyadenylation factors." },
+                { id: 208, question: "The 'Wobble Hypothesis' explains:", options: ["Ribosome movement", "Flexibility in the 3rd base of codon-anticodon pairing", "DNA breathing", "Protein folding instability"], correctAnswer: 1, explanation: "It states that the 5' base of the anticodon can form non-Watson-Crick base pairs with the 3' base of the codon (e.g., G-U pairing)." },
+                { id: 209, question: "Which enzyme removes supercoiling ahead of the replication fork?", options: ["Helicase", "Primase", "DNA Gyrase (Topoisomerase II)", "Ligase"], correctAnswer: 2, explanation: "DNA Gyrase introduces negative supercoils to relieve the positive supercoiling tension created by helicase unwinding." },
+                { id: 210, question: "Telomerase functions as a:", options: ["DNA-dependent DNA polymerase", "RNA-dependent DNA polymerase (Reverse Transcriptase)", "RNA-dependent RNA polymerase", "Exonuclease"], correctAnswer: 1, explanation: "Telomerase carries its own RNA template (TERC) and uses it to synthesize DNA repeats at the 3' end of chromosomes (Reverse Transcription)." },
+                { id: 211, question: "In Eukaryotic initiation, the Kozak sequence functions to:", options: ["Identify the correct start codon", "Terminate transcription", "Splice introns", "Export mRNA"], correctAnswer: 0, explanation: "The Kozak sequence (GCCRCCAUGG) surrounds the AUG start codon and enhances ribosome recognition for translation initiation." },
+                { id: 212, question: "Which DNA repair mechanism involves the proteins MutS, MutL, and MutH in E. coli?", options: ["Nucleotide Excision Repair", "Base Excision Repair", "Methyl-directed Mismatch Repair", "SOS Response"], correctAnswer: 2, explanation: "MutS recognizes the mismatch, MutH cuts the unmethylated daughter strand, allowing excision and repair." },
+                { id: 213, question: "What is the function of the Clamp Loader (Gamma complex) in DNA replication?", options: ["Unwinds DNA", "Loads the Beta-clamp onto DNA using ATP", "Synthesizes primers", "Removes primers"], correctAnswer: 1, explanation: "The Clamp Loader uses ATP hydrolysis to open the ring-shaped Beta-clamp and place it around the DNA." },
+                { id: 214, question: "Which small RNA regulates gene expression by base-pairing with mRNA and inducing cleavage or translational repression?", options: ["tRNA", "miRNA (MicroRNA)", "rRNA", "snRNA"], correctAnswer: 1, explanation: "miRNAs are incorporated into the RISC complex to target complementary mRNAs for silencing." },
+                { id: 215, question: "The 'TATA box' is a promoter element primarily recognized by:", options: ["TBP (TATA-binding protein)", "Sigma factor", "Rho factor", "Termination factor"], correctAnswer: 0, explanation: "TBP, a subunit of TFIID, binds the TATA box, bending the DNA and initiating Pre-Initiation Complex assembly." },
+                { id: 216, question: "What is the role of snRNPs (Small Nuclear Ribonucleoproteins)?", options: ["Translation", "Splicing of pre-mRNA", "DNA repair", "Protein degradation"], correctAnswer: 1, explanation: "snRNPs (U1, U2, etc.) form the Spliceosome, which removes introns from pre-mRNA." },
+                { id: 217, question: "Polyadenylation of mRNA requires the signal sequence:", options: ["AAUAAA", "TATAAT", "AGGAGG", "CCCAAA"], correctAnswer: 0, explanation: "The AAUAAA signal is recognized by CPSF, leading to cleavage and addition of the Poly-A tail." },
+                { id: 218, question: "Which enzyme is responsible for 'decapping' mRNA during degradation?", options: ["Dcp1/Dcp2", "Poly-A polymerase", "Ligase", "Helicase"], correctAnswer: 0, explanation: "Dcp1/Dcp2 removes the 7-methylguanosine cap, exposing the mRNA to 5'-3' exonuclease decay." },
+                { id: 219, question: "What is a 'Riboswitch'?", options: ["A protein that switches ribosomes on/off", "An mRNA domain that binds a metabolite to regulate its own expression", "A transcription factor", "A splicing error"], correctAnswer: 1, explanation: "Riboswitches are RNA elements in the 5' UTR that change conformation upon binding a ligand (e.g., TPP), altering transcription or translation." },
+                { id: 220, question: "The 'End Replication Problem' affects:", options: ["Circular DNA", "Lagging strand synthesis in linear DNA", "Leading strand synthesis", "RNA synthesis"], correctAnswer: 1, explanation: "Removal of the final RNA primer on the lagging strand leaves a gap that DNA polymerase cannot fill, shortening linear chromosomes." },
+                
+                // --- NEW MOLECULAR BIOLOGY QUESTIONS FROM PPT (221-240) ---
+                { id: 221, question: "Which specific wheat variety was NOT among those used for DNA isolation in the presented study?", options: ["Khusbu", "Parivar", "Sonora-64", "Lokwan"], correctAnswer: 2, explanation: "The list of varieties includes Khusbu, Parivar, Sharbati, Chandausi, and Lokwan. Sonora-64 is not mentioned." },
+                { id: 222, question: "What is the specific length of the HSP-70 Forward Primer used in the study?", options: ["18 nucleotides", "20 nucleotides", "22 nucleotides", "25 nucleotides"], correctAnswer: 1, explanation: "The slide explicitly states: 'Length (Len): 20' for the Forward Primer." },
+                { id: 223, question: "In the PCR Stage 2 profile shown, what was the specific Annealing Temperature?", options: ["55.0°C", "60.0°C", "67.0°C", "72.0°C"], correctAnswer: 2, explanation: "The PCR machine interface image clearly displays '67.0°' as the temperature for the annealing step in Stage 2." },
+                { id: 224, question: "How many PCR cycles were programmed for Stage 2 in the amplification protocol?", options: ["25", "30", "35", "40"], correctAnswer: 2, explanation: "The PCR program screen shows 'Stage 2 X 35', indicating 35 cycles." },
+                { id: 225, question: "What is the primary role of Isoamyl alcohol when added with Chloroform during DNA extraction?", options: ["Precipitate DNA", "Prevent foaming", "Lyse cells", "Degrade RNA"], correctAnswer: 1, explanation: "Isoamyl alcohol is an anti-foaming agent that helps stabilize the interface between the aqueous and organic phases." },
+                { id: 226, question: "During DNA isolation, incubation with CTAB buffer was performed at what temperature?", options: ["37°C", "50°C", "60°C", "95°C"], correctAnswer: 2, explanation: "Step 3 states: 'Incubate at 60°C for 20-30 min'." },
+                { id: 227, question: "What was the specific concentration of the HSP-70 Forward Primer used?", options: ["100 µg", "277 µg", "282 µg", "500 µg"], correctAnswer: 1, explanation: "The slide lists 'Concentration (Conc.): 277 µg' for the Forward Primer." },
+                { id: 228, question: "The HSP-70 gene produces proteins that primarily function to:", options: ["Increase photosynthesis", "Prevent protein damage and maintain folding during stress", "Resist insects", "Fix nitrogen"], correctAnswer: 1, explanation: "The PPT explains HSP-70 'prevent damage to proteins and maintain proper folding during stress'." },
+                { id: 229, question: "Which dye is recommended for staining the gel to visualize DNA bands?", options: ["Coomassie Blue", "Ethidium Bromide / Safe Dye", "Silver Stain", "Methylene Blue"], correctAnswer: 1, explanation: "The procedure lists: 'Stain gel with ethidium bromide / safe dye'." },
+                { id: 230, question: "What buffer system is mentioned for preparing the agarose gel?", options: ["PBS", "TAE/TBE", "Tris-HCl", "Citrate Buffer"], correctAnswer: 1, explanation: "Step 1 of Gel Preparation: 'Dissolve agarose in buffer (TAE/TBE)'." },
+                { id: 231, question: "In the PCR protocol, what is the duration of the Denaturation step at 95°C in Stage 2?", options: ["1:00 min", "0:15 min", "0:30 min", "2:00 min"], correctAnswer: 1, explanation: "The screen shows '95.0° 0:15' for the denaturation step within the cycle loop." },
+                { id: 232, question: "What was the duration of the Final Extension step (Stage 3) at 72°C?", options: ["5:00", "7:00", "10:00", "2:00"], correctAnswer: 1, explanation: "Stage 3 shows '72.0° 7:00', indicating a 7-minute final extension." },
+                { id: 233, question: "What is the Optical Density (OD) value listed for the HSP-70 Forward Primer?", options: ["1.8", "9.3", "5.5", "12.0"], correctAnswer: 1, explanation: "The primer details slide lists 'OD (Optical Density): 9.3' for the Forward Primer." },
+                { id: 234, question: "Which reagent is used to precipitate the DNA from the aqueous layer?", options: ["70% Ethanol", "Cold Isopropanol", "Phenol", "Warm Ethanol"], correctAnswer: 1, explanation: "Step 6: 'DNA Precipitation -> Add cold isopropanol'." },
+                { id: 235, question: "What is the 'Reverse Complement' sequence provided for the Reverse Primer?", options: ["CAAACACTGGTTGCCTTCTCT", "AAGAAGGCAACCAGTGTTTG", "ATTGCTGCCCTTAATGTGCT", "GTTTGGTGCCAACGGAAGAGA"], correctAnswer: 1, explanation: "The slide explicitly lists 'Reverse Complement: AAGAAGGCAACCAGTGTTTG'." },
+                { id: 236, question: "Which scientific name for the crop was studied in the DNA isolation experiment?", options: ["Oryza sativa", "Triticum aestivum", "Zea mays", "Hordeum vulgare"], correctAnswer: 1, explanation: "The slide 'Crop: Triticum aestivum (Bread Wheat)' confirms the species." },
+                { id: 237, question: "In the final step of DNA isolation, the pellet is dissolved in:", options: ["Distilled water", "TE buffer", "TAE buffer", "Ethanol"], correctAnswer: 1, explanation: "Step 8: 'Dissolve DNA pellet in TE buffer'." },
+                { id: 238, question: "The primer 'HSP-70' is used to amplify a gene responsible for:", options: ["Cold tolerance", "Salinity tolerance", "Heat stress response", "Herbicide resistance"], correctAnswer: 2, explanation: "HSP-70 is explicitly linked to 'Detection of Heat Stress Response'." },
+                { id: 239, question: "What is the 'Time Remaining' displayed on the PCR machine screen in the screenshot?", options: ["01:30:00", "00:00:00", "00:45:00", "Unknown"], correctAnswer: 1, explanation: "The top right corner of the PCR screen shows 'Time Remaining: 00:00:00'." },
+                { id: 240, question: "Which layer is carefully transferred during DNA separation after centrifugation?", options: ["Lower organic layer", "Middle interface", "Upper aqueous layer", " pellet"], correctAnswer: 2, explanation: "Step 5: 'DNA Separation -> Transfer upper (aqueous) layer carefully'." }
+            ],
+            "Microbiology": [
+                { id: 401, question: "What unique component of Endospore cores confers heat resistance?", options: ["Peptidoglycan", "Ca-DPA (Dipicolinic acid)", "LPS", "Ergosterol"], correctAnswer: 1, explanation: "Calcium-Dipicolinic Acid dehydrates the core and intercalates DNA, protecting it from heat denaturation." },
+                { id: 402, question: "Function of Iodine in Gram staining?", options: ["Primary Stain", "Decolorizer", "Mordant", "Counterstain"], correctAnswer: 2, explanation: "Iodine acts as a Mordant, forming a large Crystal Violet-Iodine complex that cannot easily escape the thick peptidoglycan of Gram-positives." },
+                { id: 403, question: "The Type III Secretion System (T3SS) is structurally homologous to:", options: ["Flagellar basal body", "Pilus", "F1 ATPase", "Porin"], correctAnswer: 0, explanation: "The T3SS 'injectisome' is evolutionarily related to the bacterial flagellar apparatus." },
+                { id: 404, question: "Archaeal cell membranes are distinguished by:", options: ["Sterols", "Ether linkages / Branched chains", "Ester linkages", "Peptidoglycan"], correctAnswer: 1, explanation: "Archaea have Ether-linked lipids with branched isoprenoid chains (phytanyl), rendering them more stable in extreme environments." },
+                { id: 405, question: "Diauxic growth (Glucose/Lactose) is regulated by:", options: ["Catabolite Repression (cAMP-CAP)", "Attenuation", "Feedback Inhibition", "Quorum Sensing"], correctAnswer: 0, explanation: "Glucose lowers cAMP levels, preventing CAP from binding the lac promoter. Lactose is utilized only after glucose is depleted." },
+                { id: 406, question: "In bacterial chemotaxis, what causes 'Tumbling'?", options: ["Counter-clockwise rotation", "Clockwise rotation of flagella", "Stop of rotation", "ATP depletion"], correctAnswer: 1, explanation: "Clockwise rotation causes the flagellar bundle to fly apart, resulting in a tumble (change of direction). CCW is a 'run'." },
+                { id: 407, question: "Which molecule serves as the autoinducer in Gram-negative Quorum Sensing?", options: ["Oligopeptides", "Acyl Homoserine Lactones (AHLs)", "cAMP", "ppGpp"], correctAnswer: 1, explanation: "Gram-negatives typically use AHLs (e.g., Vibrio fischeri), which diffuse across membranes to regulate population density-dependent genes." },
+                { id: 408, question: "Lipopolysaccharide (LPS) is found in:", options: ["Gram + cell wall", "Gram - Outer Membrane", "Plasma membrane", "Capsule"], correctAnswer: 1, explanation: "LPS (Endotoxin) is the major component of the outer leaflet of the Gram-negative Outer Membrane." },
+                { id: 409, question: "What is the target of Beta-lactam antibiotics like Penicillin?", options: ["30S Ribosome", "DNA Gyrase", "Transpeptidase (PBP)", "RNA Polymerase"], correctAnswer: 2, explanation: "Penicillin binds to Penicillin-Binding Proteins (Transpeptidases), blocking the cross-linking of peptidoglycan strands." },
+                { id: 410, question: "The FtsZ protein in bacteria is a homolog of eukaryotic:", options: ["Actin", "Tubulin", "Myosin", "Keratin"], correctAnswer: 1, explanation: "FtsZ forms the Z-ring at the division septum and is structurally and functionally homologous to Tubulin." },
+                { id: 411, question: "Acid-Fast staining (Ziehl-Neelsen) targets which cell wall component?", options: ["Peptidoglycan", "Mycolic Acid", "Teichoic Acid", "LPS"], correctAnswer: 1, explanation: "Mycolic acids are waxy lipids in Mycobacteria that retain the carbol fuchsin stain even after acid-alcohol wash." },
+                { id: 412, question: "Which virus classification system is based on genome type and replication strategy?", options: ["Linnaean", "Baltimore Classification", "Bergey's", "Woese's"], correctAnswer: 1, explanation: "The Baltimore system divides viruses into 7 groups (e.g., dsDNA, ssRNA) based on how they generate mRNA." },
+                { id: 413, question: "What is the function of the CRISPR-Cas system in bacteria naturally?", options: ["Gene editing", "Adaptive immunity against phages", "Replication", "Conjugation"], correctAnswer: 1, explanation: "Bacteria capture spacer sequences from invading phages and use them to guide Cas nucleases to destroy the phage upon re-infection." },
+                { id: 414, question: "The 'Ames Test' utilizes Salmonella typhimurium to detect:", options: ["Antibiotics", "Mutagens / Carcinogens", "Viruses", "Proteins"], correctAnswer: 1, explanation: "It uses histidine auxotrophs to test if a chemical causes reversion mutations, indicating mutagenicity." },
+                { id: 415, question: "Methanogens belong to which domain?", options: ["Bacteria", "Archaea", "Eukarya", "Viruses"], correctAnswer: 1, explanation: "Methanogens are strictly anaerobic Archaea that produce methane as a metabolic byproduct." },
+                { id: 416, question: "Which secretion system is responsible for taking up DNA from the environment (Competence)?", options: ["Type I", "Type II", "Type IV (related machinery)", "Type VI"], correctAnswer: 2, explanation: "The machinery for DNA uptake (transformation) and conjugation is evolutionarily related to Type IV secretion systems." },
+                { id: 417, question: "The 'Stringent Response' in bacteria is triggered by:", options: ["Amino acid starvation", "Glucose excess", "Heat shock", "Cold shock"], correctAnswer: 0, explanation: "Starvation leads to uncharged tRNAs, prompting RelA to synthesize ppGpp, which inhibits rRNA synthesis." },
+                { id: 418, question: "Mycoplasmas are unique among bacteria because they lack:", options: ["DNA", "Ribosomes", "Cell Wall", "Membrane"], correctAnswer: 2, explanation: "Mycoplasmas have no cell wall and are unaffected by penicillin; their membranes contain sterols for stability." },
+                { id: 419, question: "Which bacterial structure is primarily involved in Conjugation?", options: ["Flagella", "F-Pilus (Sex pilus)", "Capsule", "Fimbriae"], correctAnswer: 1, explanation: "The Sex Pilus draws the donor and recipient cells together to allow plasmid transfer." },
+                { id: 420, question: "Antifungal drugs like Azoles target the synthesis of:", options: ["Peptidoglycan", "Ergosterol", "Cholesterol", "Chitin"], correctAnswer: 1, explanation: "Azoles inhibit lanosterol 14-alpha-demethylase, blocking ergosterol synthesis, a key fungal membrane lipid." }
+            ],
+            "Epigenetics": [
+                { id: 301, question: "Which modification is most strongly associated with the formation of constitutive heterochromatin?", options: ["H3K4me3", "H3K9me3", "H3K27ac", "H4K16ac"], correctAnswer: 1, explanation: "Trimethylation of Histone H3 at Lysine 9 (H3K9me3) creates a binding site for HP1 (Heterochromatin Protein 1), compacting DNA." },
+                { id: 302, question: "In Genomic Imprinting at the Igf2/H19 locus, what happens on the Paternal allele?", options: ["CTCF binds to the ICR", "ICR is methylated blocking CTCF", "H19 is expressed", "Igf2 is silenced"], correctAnswer: 1, explanation: "On the paternal allele, DNA methylation of the Imprinting Control Region (ICR) prevents CTCF binding, allowing enhancers to activate Igf2." },
+                { id: 303, question: "What is the function of TET (Ten-eleven translocation) proteins?", options: ["Direct demethylation", "Oxidizes 5-mC to 5-hmC", "Histone Acetylation", "DNA Deamination"], correctAnswer: 1, explanation: "TET enzymes convert 5-methylcytosine to 5-hydroxymethylcytosine, an intermediate step in active DNA demethylation." },
+                { id: 304, question: "Which lncRNA coats the X chromosome in cis to initiate X-inactivation?", options: ["HOTAIR", "Xist", "Tsix", "MALAT1"], correctAnswer: 1, explanation: "Xist (X-inactive specific transcript) is transcribed from the XIC and coats the chromosome, recruiting repressive complexes like PRC2." },
+                { id: 305, question: "The 'Histone Code' hypothesis suggests H3K4me3 generally marks:", options: ["Active Promoters", "Gene Bodies", "Enhancers", "Centromeres"], correctAnswer: 0, explanation: "Trimethylation of H3K4 is the hallmark of transcriptionally active gene promoters (Euchromatin)." },
+                { id: 306, question: "Which protein domain specifically recognizes and binds to Acetylated Lysine residues?", options: ["Chromodomain", "Bromodomain", "Tudor domain", "PH domain"], correctAnswer: 1, explanation: "Bromodomains (found in SWI/SNF, TAFs) bind acetyl-lysine, helping recruit transcriptional machinery to open chromatin." },
+                { id: 307, question: "Rett Syndrome is caused by mutations in which methyl-CpG binding protein?", options: ["DNMT1", "MeCP2", "MBD1", "HP1"], correctAnswer: 1, explanation: "MeCP2 binds to methylated DNA and recruits HDACs to repress transcription; its failure leads to neurodevelopmental disorders." },
+                { id: 308, question: "What is the primary maintenance methyltransferase in mammals?", options: ["DNMT1", "DNMT3a", "DNMT3b", "TET1"], correctAnswer: 0, explanation: "DNMT1 recognizes hemi-methylated DNA during replication and methylates the new daughter strand to preserve the pattern." },
+                { id: 309, question: "Paramutation is defined as:", options: ["A mutation in a coding region", "Interaction between alleles where one heritably changes the other", "A random transposon insertion", "Loss of heterozygosity"], correctAnswer: 1, explanation: "Paramutation is an epigenetic interaction where a paramutagenic allele induces a heritable silencing change in a paramutable allele." },
+                { id: 310, question: "Bisulfite sequencing distinguishes 5-mC from Cytosine by:", options: ["Converting C to U, but leaving 5-mC as C", "Converting 5-mC to T", "Degrading all Cytosines", "Selectively amplifying 5-mC"], correctAnswer: 0, explanation: "Sodium bisulfite deaminates unmethylated Cytosine to Uracil, but 5-methylcytosine is resistant and remains Cytosine." },
+                { id: 311, question: "Polycomb Repressive Complex 2 (PRC2) is responsible for which modification?", options: ["H3K27me3", "H3K4me3", "H3K9ac", "H4K20me"], correctAnswer: 0, explanation: "PRC2 contains the EZH2 subunit, which methylates H3K27, leading to transcriptional silencing (Facultative Heterochromatin)." },
+                { id: 312, question: "What is the role of Histone Deacetylases (HDACs)?", options: ["Add acetyl groups", "Remove acetyl groups, leading to chromatin compaction", "Add methyl groups", "Phosphorylate histones"], correctAnswer: 1, explanation: "HDACs remove acetyl groups, restoring the positive charge on histones, promoting DNA binding and repression." },
+                { id: 313, question: "The 'Agouti viable yellow' mouse phenotype is a classic model of:", options: ["Epigenetic inheritance / Metastable epialleles", "Mendelian dominance", "Codominance", "Point mutation"], correctAnswer: 0, explanation: "The coat color varies based on the methylation status of a retrotransposon (IAP) upstream of the Agouti gene, influenced by maternal diet." },
+                { id: 314, question: "Which histone variant is specifically associated with DNA double-strand break repair?", options: ["H2A.Z", "H2A.X (gamma-H2AX)", "H3.3", "CENP-A"], correctAnswer: 1, explanation: "Phosphorylation of H2A.X (gamma-H2AX) signals DNA damage and recruits repair factors." },
+                { id: 315, question: "CENP-A is a histone variant that replaces H3 at:", options: ["Telomeres", "Centromeres", "Enhancers", "Promoters"], correctAnswer: 1, explanation: "CENP-A is essential for centromere identity and kinetochore assembly." },
+                { id: 316, question: "ChIP-seq (Chromatin Immunoprecipitation sequencing) identifies:", options: ["RNA sequence", "Protein-DNA binding sites", "DNA sequence only", "Protein structure"], correctAnswer: 1, explanation: "It maps where specific proteins (like transcription factors or modified histones) bind across the genome." },
+                { id: 317, question: "The 'Royal Jelly' effect in honeybees is mediated by:", options: ["DNA Methylation (DNMT3 knockdown)", "Mutation", "Pheromones only", "Transcription factors"], correctAnswer: 0, explanation: "Royal jelly inhibits DNMT3, reducing methylation and allowing the development of fertile queens instead of workers." },
+                { id: 318, question: "Which domain reads Methylated Lysine?", options: ["Chromodomain", "Bromodomain", "Zinc finger", "Leucine zipper"], correctAnswer: 0, explanation: "Chromodomains (like in HP1) specifically bind to methylated lysine residues (e.g., H3K9me3)." },
+                { id: 319, question: "Vernalization (flowering after cold) in plants involves epigenetic silencing of:", options: ["FLC (Flowering Locus C)", "FT (Flowering Locus T)", "CO (Constans)", "Leafy"], correctAnswer: 0, explanation: "Cold exposure triggers PHD-PRC2 complexes to silence FLC (a repressor of flowering) via H3K27me3." },
+                { id: 320, question: "5-Hydroxymethylcytosine (5-hmC) is most abundant in:", options: ["Muscle tissue", "Brain / Neurons", "Liver", "Skin"], correctAnswer: 1, explanation: "5-hmC is enriched in the brain and plays a role in neuronal plasticity and development." }
+            ],
+            "Recombinant DNA Tech": [
+                { id: 501, question: "Why is DpnI used after PCR in Site-Directed Mutagenesis?", options: ["Ligate plasmid", "Digest methylated parental DNA", "Amplify mutant", "Add Poly-A"], correctAnswer: 1, explanation: "DpnI digests methylated DNA (parental template), leaving the unmethylated PCR product (mutant) intact." },
+                { id: 502, question: "Which Gateway sites react in an LR Clonase reaction?", options: ["attB x attP", "attL x attR", "EcoRI x BamHI", "LoxP x Cre"], correctAnswer: 1, explanation: "LR Clonase mediates recombination between attL (Entry Clone) and attR (Destination Vector)." },
+                { id: 503, question: "Restriction enzyme 'Star Activity' refers to:", options: ["Partial digestion", "Loss of specificity", "Blunt ending", "High efficiency"], correctAnswer: 1, explanation: "Under suboptimal conditions (high glycerol, low salt), enzymes may cut sequences similar but not identical to their recognition site." },
+                { id: 504, question: "Which vector holds the largest insert (100-300kb)?", options: ["Plasmid", "Cosmid", "BAC", "Phagemid"], correctAnswer: 2, explanation: "Bacterial Artificial Chromosomes (BACs) are based on the F-plasmid and can carry very large genomic fragments." },
+                { id: 505, question: "In qPCR, Ct value is:", options: ["Proportional to template", "Inversely proportional to log(template)", "Fluorescence level", "Melting temp"], correctAnswer: 1, explanation: "Ct is the cycle where fluorescence crosses threshold. Lower Ct = Higher starting copy number." },
+                { id: 506, question: "Gibson Assembly requires which three enzymes?", options: ["Exonuclease, Polymerase, Ligase", "Helicase, Primase, Ligase", "Restriction enzyme, Ligase, Kinase", "Topoisomerase, Polymerase, Ligase"], correctAnswer: 0, explanation: "5' Exonuclease creates overhangs, Polymerase fills gaps, and Ligase seals the nicks in a single isothermal reaction." },
+                { id: 507, question: "The principle of Blue-White screening is based on:", options: ["Antibiotic resistance", "Alpha-complementation of LacZ", "GFP fluorescence", "Lysis of bacteria"], correctAnswer: 1, explanation: "The vector provides the alpha-fragment of Beta-gal. If disrupted by an insert, no functional enzyme forms, colonies remain white." },
+                { id: 508, question: "A 'Shuttle Vector' is defined by its ability to:", options: ["Move between nucleus and cytoplasm", "Replicate in two different host species", "Carry very large inserts", "Self-destruct"], correctAnswer: 1, explanation: "Shuttle vectors possess two origins of replication (e.g., oriC for E. coli and ARS for Yeast), allowing maintenance in both hosts." },
+                { id: 509, question: "In Sanger Sequencing, ddNTPs lack:", options: ["5' Phosphate", "3' Hydroxyl group", "Nitrogenous base", "Alpha phosphate"], correctAnswer: 1, explanation: "Dideoxynucleotides lack the 3' OH group, preventing phosphodiester bond formation and terminating the chain." },
+                { id: 510, question: "CRISPR-Cas9 cleavage requires a guide RNA and a:", options: ["Poly-A tail", "PAM (Protospacer Adjacent Motif)", "TATA box", "Shine-Dalgarno sequence"], correctAnswer: 1, explanation: "Cas9 will not bind or cut the target DNA unless the specific PAM sequence (e.g., NGG for SpCas9) is immediately adjacent to the target." },
+                { id: 511, question: "Which method is used to detect protein-protein interactions in vivo?", options: ["Yeast Two-Hybrid", "Southern Blot", "Northern Blot", "Sanger Sequencing"], correctAnswer: 0, explanation: "Y2H relies on reconstituting a transcription factor when 'Bait' and 'Prey' proteins interact." },
+                { id: 512, question: "What is the purpose of the 'Klenow Fragment'?", options: ["DNA synthesis without 5'-3' exonuclease activity", "Ligase activity", "RNA degradation", "Topoisomerase activity"], correctAnswer: 0, explanation: "Klenow is DNA Pol I lacking the 5'-3' exonuclease domain, used for filling 3' recessed ends (blunting)." },
+                { id: 513, question: "Alkaline Phosphatase (CIP/SAP) is treated on vectors to:", options: ["Prevent self-ligation", "Enhance ligation", "Digest DNA", "Add phosphates"], correctAnswer: 0, explanation: "It removes 5' phosphate groups from the vector, preventing it from recircularizing without an insert." },
+                { id: 514, question: "TaqMan probes release fluorescence via:", options: ["FRET and 5'-3' exonuclease activity", "Intercalation", "Binding to minor groove", "pH change"], correctAnswer: 0, explanation: "Taq polymerase digests the probe, separating the Reporter from the Quencher (FRET break), causing fluorescence." },
+                { id: 515, question: "Which chemical is used for chemical transformation of E. coli (Heat Shock)?", options: ["Calcium Chloride (CaCl2)", "Sodium Dodecyl Sulfate (SDS)", "Ethanol", "Phenol"], correctAnswer: 0, explanation: "Cold CaCl2 makes the cell membrane permeable (Competent) to plasmid DNA." },
+                { id: 516, question: "Southern Blotting detects:", options: ["DNA", "RNA", "Protein", "Lipids"], correctAnswer: 0, explanation: "Southern = DNA. Northern = RNA. Western = Protein." },
+                { id: 517, question: "In T-DNA transfer (Agrobacterium), which Vir protein contains the NLS and guides T-DNA to the nucleus?", options: ["VirD2", "VirA", "VirG", "VirB"], correctAnswer: 0, explanation: "VirD2 stays covalently attached to the 5' end of the T-strand and directs it into the plant nucleus." },
+                { id: 518, question: "M13 phage vectors are useful for producing:", options: ["Single-stranded DNA", "Double-stranded DNA", "RNA", "Proteins"], correctAnswer: 0, explanation: "M13 produces ssDNA, useful for sequencing or site-directed mutagenesis templates." },
+                { id: 519, question: "Linkers and Adaptors are used to:", options: ["Add restriction sites to blunt-ended DNA", "Purify DNA", "Visualize DNA", "Denature DNA"], correctAnswer: 0, explanation: "They are short synthetic oligonucleotides containing restriction sites added to blunt ends to facilitate cloning." },
+                { id: 520, question: "Electroporation increases transformation efficiency by:", options: ["Creating temporary pores in the membrane", "Heating the cells", "Using viral vectors", "Chemical gradients"], correctAnswer: 0, explanation: "High voltage pulses create transient pores, allowing DNA entry." }
+            ],
+            "Genetics": [
+                { id: 601, question: "Complementation test yielding wild-type offspring implies:", options: ["Same gene mutation", "Mutations in different genes", "Dominant mutations", "Epistasis"], correctAnswer: 1, explanation: "If two recessive mutants produce wild-type offspring, the mutations complement each other and must be on separate genes." },
+                { id: 602, question: "Phenotypic ratio of Recessive Epistasis:", options: ["9:3:3:1", "12:3:1", "9:3:4", "9:7"], correctAnswer: 2, explanation: "The recessive genotype at one locus (aa) masks the phenotype of the second locus, modifying the 9:3:3:1 ratio to 9:3:4." },
+                { id: 603, question: "If Interference (I) is 0.4, the Coefficient of Coincidence (C.O.C) is:", options: ["0.6", "0.4", "1.4", "0"], correctAnswer: 0, explanation: "I = 1 - C.O.C. Thus, C.O.C = 0.6, meaning 60% of expected double crossovers were observed." },
+                { id: 604, question: "Robertsonian translocation involves:", options: ["Metacentric chromosomes", "Acrocentric chromosomes", "Telocentric chromosomes", "Inversions"], correctAnswer: 1, explanation: "Fusion of the long arms of two acrocentric chromosomes (e.g., 14 and 21), often leading to Down Syndrome carriers." },
+                { id: 605, question: "Pleiotropy refers to:", options: ["Polygenic traits", "One gene affecting multiple traits", "Epistasis", "Codominance"], correctAnswer: 1, explanation: "A single gene mutation causing multiple, seemingly unrelated phenotypic effects (e.g., Marfan syndrome)." },
+                { id: 606, question: "What is the genetic basis of the 'Bombay Phenotype'?", options: ["Lack of A antigen", "Lack of B antigen", "Lack of H antigen (Fut1 mutation)", "Rh incompatibility"], correctAnswer: 2, explanation: "Individuals (hh) lack the H-antigen precursor. Even if they have IA or IB alleles, they cannot display A or B antigens." },
+                { id: 607, question: "Dominant Epistasis ratio is typically:", options: ["9:3:4", "12:3:1", "9:7", "15:1"], correctAnswer: 1, explanation: "A dominant allele at one locus (A-) masks the phenotype of the second locus, resulting in a 12:3:1 ratio." },
+                { id: 608, question: "Pseudoautosomal Regions (PAR1/PAR2) are found on:", options: ["Autosomes", "Mitochondrial DNA", "Ends of X and Y chromosomes", "Centromeres"], correctAnswer: 2, explanation: "These regions allow the X and Y chromosomes to pair and recombine during male meiosis." },
+                { id: 609, question: "Genetic Anticipation, where disease severity increases across generations, is caused by:", options: ["Point mutations", "Trinucleotide repeat expansion", "Translocations", "Methylation"], correctAnswer: 1, explanation: "Dynamic mutations like CAG repeats in Huntington's disease expand in subsequent generations, worsening the phenotype." },
+                { id: 610, question: "According to the Lyon Hypothesis:", options: ["Both X chromosomes function", "Y chromosome determines sex", "One X is randomly inactivated in females", "X inactivation is paternal"], correctAnswer: 2, explanation: "In female mammals, one X chromosome is randomly condensed into a Barr body in each cell during early development (Mosaicism)." },
+                { id: 611, question: "An Inversion that includes the centromere is called:", options: ["Paracentric", "Pericentric", "Translocation", "Duplication"], correctAnswer: 1, explanation: "Pericentric inversions span the centromere (Peri = around). Paracentric inversions do not include it." },
+                { id: 612, question: "The probability of a crossover occurring is proportional to:", options: ["Distance between genes", "Dominance of genes", "Size of chromosome", "Mutation rate"], correctAnswer: 0, explanation: "Map distance is defined by crossover frequency; greater distance = higher crossover probability." },
+                { id: 613, question: "Maternal Effect genes imply that the phenotype of the offspring is determined by:", options: ["Offspring genotype", "Father's genotype", "Mother's genotype", "Mitochondria"], correctAnswer: 2, explanation: "Products (mRNA/protein) deposited by the mother in the egg determine early development (e.g., Shell coiling in snails), regardless of offspring genotype." },
+                { id: 614, question: "Which blood group system is an example of Codominance?", options: ["MN system", "Rh system", "ABO (IA and IB)", "Kell system"], correctAnswer: 2, explanation: "IA and IB are codominant; an individual with IAIB expresses both A and B antigens equally." },
+                { id: 615, question: "Haplodiploidy is a sex-determination system found in:", options: ["Humans", "Birds", "Bees and Ants", "Drosophila"], correctAnswer: 2, explanation: "Males develop from unfertilized eggs (Haploid), females from fertilized eggs (Diploid)." },
+                { id: 616, question: "What is a 'Test Cross'?", options: ["Cross with homozygous dominant", "Cross with homozygous recessive", "Cross with heterozygote", "Self-pollination"], correctAnswer: 1, explanation: "Crossing an unknown genotype (A-) with a homozygous recessive (aa) to reveal the unknown." },
+                { id: 617, question: "Synteny refers to:", options: ["Genes located on the same chromosome", "Genes with same function", "Genes with same sequence", "Crossing over"], correctAnswer: 0, explanation: "Syntenic genes are physically located on the same chromosome, though they may or may not be linked (if far apart)." },
+                { id: 618, question: "Hardy-Weinberg equilibrium assumes:", options: ["Natural selection", "Small population", "Random mating", "Migration"], correctAnswer: 2, explanation: "Assumptions: Infinite size, No mutation, No migration, No selection, Random mating." },
+                { id: 619, question: "A Nullisomic individual has the constitution:", options: ["2n-1", "2n+1", "2n-2", "n"], correctAnswer: 2, explanation: "Nullisomy is the loss of a homologous pair of chromosomes (2n-2)." },
+                { id: 620, question: "Holandric traits are linked to:", options: ["X chromosome", "Y chromosome", "Mitochondria", "Autosomes"], correctAnswer: 1, explanation: "Holandric genes are located on the Y chromosome and transmitted only from father to son (e.g., SRY)." }
+            ],
+            "Cell Biology": [
+                { id: 701, question: "Ubiquitin Ligase (E3) function:", options: ["Activate Ubiquitin", "Transfer Ub to E2", "Substrate recognition & Ub transfer", "Degrade protein"], correctAnswer: 2, explanation: "E3 Ligase provides the specificity by recognizing the target substrate and facilitating the transfer of ubiquitin." },
+                { id: 702, question: "Directionality of Nuclear Transport is driven by:", options: ["ATP", "Ran-GTP/GDP gradient", "Proton gradient", "Motors"], correctAnswer: 1, explanation: "Ran-GEF in nucleus (high GTP) and Ran-GAP in cytoplasm (high GDP) create the gradient that drives import/export cycles." },
+                { id: 703, question: "MPF (Maturation Promoting Factor) consists of:", options: ["Cyclin D-CDK4", "Cyclin E-CDK2", "Cyclin B-CDK1", "Cyclin A-CDK2"], correctAnswer: 2, explanation: "Cyclin B accumulation and binding to CDK1 triggers the G2 to M phase transition." },
+                { id: 704, question: "Integrins connect ECM to cytoskeleton via:", options: ["Tight junctions", "Focal Adhesions", "Gap junctions", "Plasmodesmata"], correctAnswer: 1, explanation: "Integrins span the membrane at Focal Adhesions, linking fibronectin (ECM) to actin filaments (cytoskeleton)." },
+                { id: 705, question: "COPII vesicles transport cargo:", options: ["Golgi to ER", "ER to Golgi (Anterograde)", "Plasma membrane to Endosome", "Lysosome to Golgi"], correctAnswer: 1, explanation: "COPII coats vesicles budding from the ER destined for the Golgi apparatus." },
+                { id: 706, question: "The Signal Recognition Particle (SRP) binds to:", options: ["Poly-A tail", "ER signal sequence", "Nuclear Pore", "Golgi matrix"], correctAnswer: 1, explanation: "SRP binds the hydrophobic N-terminal signal sequence of a nascent peptide and pauses translation, targeting the ribosome to the ER." },
+                { id: 707, question: "Clathrin-mediated endocytosis relies on the assembly of:", options: ["Caveolae", "Triskelions", "COPI", "SNAREs"], correctAnswer: 1, explanation: "Clathrin units form a three-legged structure called a Triskelion, which assembles into a lattice to curve the membrane." },
+                { id: 708, question: "Which protein acts as the 'Guardian of the Genome' (G1/S checkpoint)?", options: ["Ras", "p53", "Myc", "Cyclin D"], correctAnswer: 1, explanation: "p53 detects DNA damage and halts the cell cycle (via p21) to allow repair or induces apoptosis." },
+                { id: 709, question: "The primary function of the Smooth Endoplasmic Reticulum includes:", options: ["Protein synthesis", "Lipid synthesis & Detoxification", "RNA processing", "ATP production"], correctAnswer: 1, explanation: "Smooth ER lacks ribosomes and is the site of phospholipid synthesis, steroid production, and drug detoxification (Cytochrome P450)." },
+                { id: 710, question: "Desmosomes provide mechanical strength by linking to:", options: ["Actin filaments", "Microtubules", "Intermediate Filaments", "Collagen"], correctAnswer: 2, explanation: "Desmosomes (Macula adherens) anchor Intermediate Filaments (like keratin) between cells, providing tensile strength to tissues." },
+                { id: 711, question: "Which motor protein moves towards the MINUS end of microtubules?", options: ["Kinesin", "Dynein", "Myosin", "Actin"], correctAnswer: 1, explanation: "Dynein moves towards the minus end (center of cell), while most Kinesins move to the plus end (periphery)." },
+                { id: 712, question: "Mannose-6-Phosphate (M6P) tags proteins for transport to:", options: ["Nucleus", "Mitochondria", "Lysosome", "Plasma membrane"], correctAnswer: 2, explanation: "The M6P tag is added in the Golgi to direct acid hydrolases to the Lysosome." },
+                { id: 713, question: "Which phospholipid is normally restricted to the inner leaflet but flips to the outer leaflet during Apoptosis?", options: ["Phosphatidylcholine", "Phosphatidylserine", "Sphingomyelin", "Cardiolipin"], correctAnswer: 1, explanation: "Phosphatidylserine exposure serves as an 'Eat Me' signal for phagocytes." },
+                { id: 714, question: "The 'ABC Transporter' superfamily primarily utilizes:", options: ["Proton gradient", "ATP hydrolysis", "Sodium gradient", "Diffusion"], correctAnswer: 1, explanation: "ATP Binding Cassette transporters use ATP energy to transport substrates across membranes." },
+                { id: 715, question: "Which junction facilitates direct chemical communication (ions, small molecules) between animal cells?", options: ["Tight junction", "Gap junction", "Desmosome", "Hemidesmosome"], correctAnswer: 1, explanation: "Gap junctions form connexon channels that allow cytoplasmic continuity." },
+                { id: 716, question: "The 'Endosymbiotic Theory' is supported by mitochondria possessing:", options: ["Linear DNA", "80S ribosomes", "Circular DNA & 70S ribosomes", "Histones"], correctAnswer: 2, explanation: "Mitochondria resemble bacteria with their own circular genome and prokaryotic-like 70S ribosomes." },
+                { id: 717, question: "What is the function of the Proteasome?", options: ["Protein synthesis", "Lipid degradation", "Degradation of Ubiquitinated proteins", "RNA degradation"], correctAnswer: 2, explanation: "The 26S proteasome degrades proteins tagged with poly-ubiquitin chains." },
+                { id: 718, question: "Which molecule functions as a GEF (Guanine Nucleotide Exchange Factor) for G-Protein Coupled Receptors (GPCRs)?", options: ["The GPCR receptor itself", "Alpha subunit", "Beta-gamma subunit", "Arrestin"], correctAnswer: 0, explanation: "Upon ligand binding, the GPCR acts as a GEF, causing the G-alpha subunit to release GDP and bind GTP." },
+                { id: 719, question: "Peroxisomes are the primary site for:", options: ["ATP synthesis", "Beta-oxidation of Very Long Chain Fatty Acids (VLCFAs)", "Glycolysis", "Protein sorting"], correctAnswer: 1, explanation: "Peroxisomes handle VLCFA breakdown and detoxification of H2O2." },
+                { id: 720, question: "The Hayflick Limit refers to:", options: ["Maximum cell size", "Maximum number of cell divisions", "Maximum DNA content", "ATP limit"], correctAnswer: 1, explanation: "Somatic cells have a limited replicative lifespan due to telomere shortening." }
+            ]
+        };
+
+        const TOPICS = Object.keys(CATEGORIZED_QUESTIONS);
+
+        // --- STATE ---
+        let state = {
+            screen: 'login',
+            selectedTopic: null,
+            currentQuestions: [],
+            currentQuestionIndex: 0,
+            score: 0,
+            selectedAnswer: null,
+            showExplanation: false,
+            streak: 0,
+            timer: 45,
+            isProfessorMode: false,
+            timerInterval: null,
+            loginError: ''
+        };
+
+        const root = document.getElementById('app-root');
+
+        // --- LOGIC FUNCTIONS ---
+
+        function updateState(updates) {
+            state = { ...state, ...updates };
+            render();
+        }
+
+        function startTimer() {
+            clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(() => {
+                if (state.timer <= 1) {
+                    handleTimeUp();
+                } else {
+                    state.timer--;
+                    const timerEl = document.getElementById('timer-display');
+                    if(timerEl) timerEl.innerHTML = `<i data-lucide="clock" class="w-4 h-4 mr-2"></i> ${state.timer}s`;
+                    lucide.createIcons();
+                }
+            }, 1000);
+        }
+
+        function handleTimeUp() {
+            clearInterval(state.timerInterval);
+            updateState({ showExplanation: true, streak: 0 });
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('emailInput').value;
+            const password = document.getElementById('passwordInput').value;
+
+            if (!email || email.length < 5) {
+                updateState({ loginError: 'Please enter a valid email.' });
+                return;
+            }
+
+            const expectedPassword = email.substring(0, 5).toLowerCase();
+            if (password.toLowerCase() === expectedPassword) {
+                updateState({ screen: 'topicSelect', loginError: '' });
+            } else {
+                updateState({ loginError: 'Incorrect password.' });
+            }
+        }
+
+        function startTopicQuiz(topic) {
+            updateState({
+                screen: 'quiz',
+                selectedTopic: topic,
+                currentQuestions: CATEGORIZED_QUESTIONS[topic],
+                currentQuestionIndex: 0,
+                score: 0,
+                streak: 0,
+                timer: 45,
+                showExplanation: false,
+                selectedAnswer: null
+            });
+            startTimer();
+        }
+
+        function handleAnswerClick(idx) {
+            if (state.showExplanation) return;
+            clearInterval(state.timerInterval);
+            
+            const isCorrect = idx === state.currentQuestions[state.currentQuestionIndex].correctAnswer;
+            const newScore = isCorrect ? state.score + 100 + (state.streak * 10) + (state.timer * 2) : state.score;
+            const newStreak = isCorrect ? state.streak + 1 : 0;
+
+            updateState({
+                selectedAnswer: idx,
+                showExplanation: true,
+                score: newScore,
+                streak: newStreak
+            });
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestionIndex < state.currentQuestions.length - 1) {
+                updateState({
+                    currentQuestionIndex: state.currentQuestionIndex + 1,
+                    selectedAnswer: null,
+                    showExplanation: false,
+                    timer: 45
+                });
+                startTimer();
+            } else {
+                clearInterval(state.timerInterval);
+                updateState({ screen: 'result' });
+            }
+        }
+
+        
+
+        function toggleProfessorMode(e) {
+            state.isProfessorMode = e.target.checked;
+            render();
+        }
+
+        // --- RENDER FUNCTIONS ---
+
+        function renderLogin() {
+            return `
+                <div class="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-black text-white p-6 relative overflow-hidden">
+                    <div class="absolute top-10 left-10 opacity-20 animate-float"><i data-lucide="dna" width="180" height="180"></i></div>
+                    <div class="absolute bottom-20 right-10 opacity-20 animate-float" style="animation-duration: 8s"><i data-lucide="microscope" width="140" height="140"></i></div>
+                    <div class="absolute top-1/2 right-20 opacity-10 animate-spin-slow"><i data-lucide="refresh-cw" width="100" height="100"></i></div>
+                    
+                    <div class="glass-card p-8 rounded-3xl shadow-2xl max-w-md w-full text-center animate-slide-in relative z-10 border-t border-white/20">
+                        <div class="w-24 h-24 bg-gradient-to-tr from-pink-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl transform transition hover:scale-110 duration-300 ring-4 ring-white/10">
+                            <i data-lucide="lock" class="text-white" width="40" height="40"></i>
+                        </div>
+                        <h1 class="text-4xl font-extrabold mb-2 tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-300 to-purple-300">Pro Access</h1>
+                        <p class="text-gray-400 mb-8 font-medium">Advanced Biotech Module Authentication</p>
+                        
+                        <form onsubmit="handleLogin(event)" class="flex flex-col gap-5">
+                            <div class="relative group text-left">
+                                <i data-lucide="mail" class="absolute left-4 top-3.5 text-gray-400 group-focus-within:text-pink-400 transition-colors" width="20"></i>
+                                <input id="emailInput" type="email" placeholder="University Email" class="w-full bg-slate-800/50 border border-slate-700 text-white pl-12 pr-4 py-3.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all placeholder-gray-600" value="${state.loginError ? '' : ''}">
+                            </div>
+
+                            <div class="relative group text-left">
+                                <i data-lucide="key" class="absolute left-4 top-3.5 text-gray-400 group-focus-within:text-pink-400 transition-colors" width="20"></i>
+                                <input id="passwordInput" type="password" placeholder="Passcode (First 5 chars)" class="w-full bg-slate-800/50 border border-slate-700 text-white pl-12 pr-4 py-3.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all placeholder-gray-600">
+                            </div>
+
+                            ${state.loginError ? `<p class="text-red-400 text-sm font-semibold animate-pulse bg-red-900/20 py-1 rounded-lg">${state.loginError}</p>` : ''}
+                            
+                            <button type="submit" class="bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-bold py-4 rounded-xl transition-all transform hover:scale-[1.02] shadow-lg mt-2 active:scale-95 border-t border-white/20">
+                                Authenticate
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTopicSelect() {
+            const topicsHtml = TOPICS.map((topic, idx) => {
+                let iconName = "layers";
+                let colorClass = "from-blue-600 to-indigo-700";
+                let shadowColor = "shadow-indigo-200";
+                
+                if (topic.includes("Biofertilizers")) { iconName = "sprout"; colorClass="from-emerald-500 to-green-700"; shadowColor="shadow-emerald-200"; }
+                if (topic.includes("Bioinformatics")) { iconName = "database"; colorClass="from-slate-600 to-gray-800"; shadowColor="shadow-gray-200"; }
+                if (topic.includes("Plant Tissue")) { iconName = "leaf"; colorClass="from-lime-500 to-green-600"; shadowColor="shadow-lime-200"; }
+                if (topic.includes("Molecular")) { iconName = "dna"; colorClass="from-rose-500 to-pink-700"; shadowColor="shadow-rose-200"; }
+                if (topic.includes("Epigenetics")) { iconName = "activity"; colorClass="from-violet-600 to-purple-800"; shadowColor="shadow-violet-200"; }
+                if (topic.includes("Microbiology")) { iconName = "microscope"; colorClass="from-cyan-600 to-blue-700"; shadowColor="shadow-cyan-200"; }
+                if (topic.includes("Recombinant")) { iconName = "binary"; colorClass="from-amber-500 to-orange-700"; shadowColor="shadow-orange-200"; }
+                if (topic.includes("Genetics")) { iconName = "layers"; colorClass="from-indigo-600 to-blue-800"; shadowColor="shadow-indigo-200"; }
+                if (topic.includes("Cell")) { iconName = "brain"; colorClass="from-fuchsia-600 to-purple-700"; shadowColor="shadow-fuchsia-200"; }
+
+                return `
+                    <button onclick="startTopicQuiz('${topic}')" class="bg-white rounded-3xl p-8 shadow-xl ${shadowColor} hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 group border border-slate-100 flex flex-col justify-between h-64 animate-pop-in relative overflow-hidden" style="animation-delay: ${idx * 100}ms">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br opacity-5 rounded-bl-full transition-opacity group-hover:opacity-10 pointer-events-none"></div>
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${colorClass} flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform duration-300">
+                                <i data-lucide="${iconName}" class="text-white" width="28" height="28"></i>
+                            </div>
+                            <h3 class="text-2xl font-extrabold text-slate-800 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-purple-600 group-hover:to-pink-600 transition-all text-left leading-tight">${topic}</h3>
+                            <div class="mt-3 flex items-center gap-2">
+                                <span class="bg-slate-100 text-slate-600 text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">Hard</span>
+                                <span class="text-xs text-slate-400 font-medium">${CATEGORIZED_QUESTIONS[topic].length} Qs</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center text-sm font-bold text-slate-400 group-hover:text-purple-600 transition-colors self-end mt-4">
+                            Start Module <i data-lucide="chevron-right" class="ml-1 group-hover:translate-x-1 transition-transform" width="18"></i>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div class="min-h-screen bg-slate-50 text-slate-900 font-sans">
+                    <!-- Header -->
+                    <div class="bg-slate-900 text-white p-8 shadow-2xl rounded-b-[3rem] mb-10 animate-slide-in relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-r from-slate-900 via-indigo-900 to-slate-900 opacity-50"></div>
+                        <div class="max-w-6xl mx-auto flex justify-between items-center relative z-10">
+                            <div>
+                                <h1 class="text-3xl font-extrabold flex items-center gap-3 tracking-tight"><i data-lucide="flask-conical" class="text-pink-500" width="32"></i> Biotech <span class="text-pink-400">Deep Dive</span></h1>
+                                <p class="text-slate-400 text-sm mt-2 font-medium">Select a high-level module to begin assessment</p>
+                            </div>
+                            <button onclick="updateState({screen: 'login'})" class="bg-white/10 backdrop-blur-md p-3 rounded-xl hover:bg-white/20 transition border border-white/10">
+                                <i data-lucide="home" width="24"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="max-w-6xl mx-auto px-6 pb-16">
+                        <div class="flex justify-end mb-8">
+                            <label class="flex items-center cursor-pointer gap-3 bg-white px-5 py-2.5 rounded-full shadow-md border border-slate-200 hover:border-purple-400 transition group">
+                                <div class="w-5 h-5 rounded border flex items-center justify-center ${state.isProfessorMode ? 'bg-purple-600 border-purple-600' : 'border-gray-400'}">
+                                    ${state.isProfessorMode ? '<i data-lucide="check-circle" class="text-white" width="14"></i>' : ''}
+                                </div>
+                                <input type="checkbox" ${state.isProfessorMode ? 'checked' : ''} onchange="toggleProfessorMode(event)" class="hidden" />
+                                <span class="text-sm font-bold text-slate-700 group-hover:text-purple-700 transition-colors">Professor Mode</span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            ${topicsHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuiz() {
+            const questionData = state.currentQuestions[state.currentQuestionIndex];
+            const progressPercent = ((state.currentQuestionIndex + 1) / state.currentQuestions.length) * 100;
+
+            const optionsHtml = questionData.options.map((option, idx) => {
+                let buttonClasses = "bg-white border-2 border-slate-100 hover:border-purple-300 hover:bg-purple-50 text-slate-600 shadow-md hover:shadow-lg hover:-translate-y-0.5";
+                let iconHtml = "";
+                let labelClasses = "bg-slate-50 border-slate-200 text-slate-400 group-hover:border-purple-300 group-hover:text-purple-500";
+
+                if (state.showExplanation) {
+                    if (idx === questionData.correctAnswer) {
+                        buttonClasses = "bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-200 shadow-none translate-y-0";
+                        labelClasses = "bg-emerald-200 border-emerald-400 text-emerald-800";
+                        iconHtml = `<i data-lucide="check-circle" class="text-emerald-600 animate-pop-in"></i>`;
+                    } else if (state.selectedAnswer === idx) {
+                        buttonClasses = "bg-red-50 border-red-500 text-red-900 opacity-80 shadow-none translate-y-0";
+                        iconHtml = `<i data-lucide="x-circle" class="text-red-600 animate-pop-in"></i>`;
+                    } else {
+                        buttonClasses = "opacity-40 border-slate-100 grayscale shadow-none translate-y-0";
+                    }
+                }
+
+                return `
+                    <button
+                        onclick="handleAnswerClick(${idx})"
+                        ${state.showExplanation ? 'disabled' : ''}
+                        class="w-full p-6 rounded-2xl text-left font-semibold text-lg transition-all duration-200 flex items-center justify-between group active:scale-[0.99] ${buttonClasses}"
+                    >
+                        <div class="flex items-center">
+                            <span class="mr-5 w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold border-2 transition-colors ${labelClasses}">
+                                ${String.fromCharCode(65 + idx)}
+                            </span>
+                            ${option}
+                        </div>
+                        ${iconHtml}
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div class="flex flex-col min-h-screen bg-slate-50 font-sans">
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-200 h-2 fixed top-0 left-0 z-50">
+                        <div class="bg-gradient-to-r from-pink-500 to-purple-600 h-2 transition-all duration-700 ease-out" style="width: ${progressPercent}%"></div>
+                    </div>
+
+                    <!-- Header -->
+                    <div class="bg-white px-6 py-4 shadow-sm flex justify-between items-center sticky top-0 z-40 border-b border-slate-100 mt-2">
+                        <div class="flex items-center gap-4">
+                            <button onclick="updateState({screen: 'topicSelect'})" class="text-slate-400 hover:text-slate-800 transition p-2 hover:bg-slate-100 rounded-lg"><i data-lucide="arrow-right" class="rotate-180"></i></button>
+                            <div>
+                                <span class="block text-xs font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-500 uppercase tracking-wider">${state.selectedTopic}</span>
+                                <span class="block font-bold text-xl text-slate-800">Q${state.currentQuestionIndex + 1} <span class="text-slate-300 text-lg">/ ${state.currentQuestions.length}</span></span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-3">
+                            <div id="timer-display" class="flex items-center gap-2 px-4 py-2 rounded-xl font-mono font-bold shadow-sm border ${state.timer < 10 ? 'bg-red-50 border-red-100 text-red-600 animate-pulse' : 'bg-slate-50 border-slate-100 text-slate-700'}">
+                                <i data-lucide="clock" width="18"></i> ${state.timer}s
+                            </div>
+                            <div class="bg-amber-50 text-amber-700 px-4 py-2 rounded-xl font-bold flex items-center gap-2 border border-amber-100 shadow-sm">
+                                <i data-lucide="zap" width="18" class="fill-current"></i> ${state.score}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="flex-1 max-w-4xl w-full mx-auto p-6 flex flex-col justify-center">
+                        <div class="animate-fade-in">
+                            <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100 mb-6 relative overflow-hidden">
+                                <div class="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-pink-500 to-purple-600"></div>
+                                <div class="flex justify-between mb-4">
+                                    <span class="bg-purple-100 text-purple-700 text-xs font-bold px-2 py-1 rounded uppercase">Difficulty: Hard</span>
+                                </div>
+                                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-800 leading-snug">
+                                    ${questionData.question}
+                                </h2>
+                            </div>
+
+                            <div class="space-y-4">
+                                ${optionsHtml}
+                            </div>
+                        </div>
+
+                        ${state.showExplanation ? `
+                            <div class="mt-8 bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl p-8 animate-slide-in shadow-2xl relative overflow-hidden border border-white/10">
+                                <div class="absolute -top-20 -right-20 w-64 h-64 bg-purple-600 rounded-full blur-3xl opacity-20"></div>
+                                <div class="flex flex-col md:flex-row gap-8 items-start relative z-10">
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-2 mb-3 text-pink-400 font-bold uppercase text-xs tracking-widest">
+                                            <i data-lucide="${state.isProfessorMode ? 'brain' : 'book-open'}" width="18"></i>
+                                            ${state.isProfessorMode ? "Professor's Analysis" : "Explanation"}
+                                        </div>
+                                        <p class="text-slate-200 leading-relaxed font-medium text-lg">
+                                            ${questionData.explanation}
+                                        </p>
+                                    </div>
+                                    <button onclick="nextQuestion()" class="w-full md:w-auto bg-white hover:bg-slate-200 text-slate-900 px-10 py-4 rounded-2xl font-bold shadow-xl flex items-center justify-center gap-2 transition-all transform hover:scale-105 active:scale-95">
+                                        Next <i data-lucide="arrow-right" width="20"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResult() {
+            const accuracy = Math.round((state.score / (state.currentQuestions.length * 200)) * 100) || 0;
+            return `
+                <div class="flex flex-col items-center justify-center min-h-screen bg-slate-900 text-white p-6 relative overflow-hidden">
+                    <!-- Background -->
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-transparent to-slate-950"></div>
+                    
+                    <div class="relative z-10 bg-white/5 backdrop-blur-xl border border-white/10 p-12 rounded-[2.5rem] text-center max-w-xl w-full shadow-2xl animate-pop-in">
+                        <div class="w-28 h-28 bg-gradient-to-br from-yellow-400 to-amber-600 rounded-full flex items-center justify-center mx-auto -mt-24 mb-8 shadow-2xl border-8 border-slate-900 ring-4 ring-white/10">
+                            <i data-lucide="award" width="56" class="text-white"></i>
+                        </div>
+
+                        <h2 class="text-5xl font-extrabold mb-2 tracking-tight">Module Passed</h2>
+                        <p class="text-slate-400 mb-10 uppercase tracking-widest text-sm font-bold">${state.selectedTopic}</p>
+
+                        <div class="grid grid-cols-2 gap-6 mb-10">
+                            <div class="bg-slate-800/50 p-6 rounded-2xl border border-white/5">
+                                <span class="block text-slate-400 text-xs uppercase font-bold mb-1">Total Score</span>
+                                <span class="block text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400">${state.score}</span>
+                            </div>
+                            <div class="bg-slate-800/50 p-6 rounded-2xl border border-white/5">
+                                <span class="block text-slate-400 text-xs uppercase font-bold mb-1">Accuracy</span>
+                                <span class="block text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-400">
+                                    ${accuracy}%
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 flex-col sm:flex-row">
+                            <button onclick="updateState({screen: 'topicSelect'})" class="flex-1 bg-transparent border border-white/20 text-white py-4 rounded-2xl font-bold hover:bg-white/10 transition-colors">
+                                Choose Topic
+                            </button>
+                            <button onclick="startTopicQuiz('${state.selectedTopic}')" class="flex-1 bg-gradient-to-r from-pink-600 to-purple-600 text-white py-4 rounded-2xl font-bold hover:from-pink-500 hover:to-purple-500 shadow-lg shadow-purple-900/30 transition-transform active:scale-95 flex items-center justify-center gap-2">
+                                <i data-lucide="refresh-cw" width="20"></i> Retry
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function render() {
+            let html = '';
+            switch (state.screen) {
+                case 'login': html = renderLogin(); break;
+                case 'topicSelect': html = renderTopicSelect(); break;
+                case 'quiz': html = renderQuiz(); break;
+                case 'result': html = renderResult(); break;
+            }
+            root.innerHTML = html;
+            lucide.createIcons(); // Re-render icons after DOM update
+        }
+
+        // --- INIT ---
+        render();
+
+    </script>
+</body>
+</html>
